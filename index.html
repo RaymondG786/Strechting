@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tägliche Routine</title>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Routine">
+<meta name="theme-color" content="#2F6F5B">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#EEF1ED; --surface:#FBFCFA; --ink:#16261F; --muted:#5C6B63;
+    --line:#DCE3DB; --accent:#2F6F5B; --accent-d:#245848; --active:#D98A4E; --r:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Hanken Grotesk',system-ui,sans-serif; line-height:1.45;
+    padding:calc(env(safe-area-inset-top) + 22px) calc(env(safe-area-inset-right) + 16px)
+            calc(env(safe-area-inset-bottom) + 40px) calc(env(safe-area-inset-left) + 16px);
+    max-width:600px; margin:0 auto;
+  }
+  .eyebrow{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); font-weight:600; margin:0 0 6px;}
+  h1{font-family:'Fraunces',serif; font-weight:500; font-size:clamp(30px,9vw,42px); line-height:1.02; margin:0; letter-spacing:-.01em;}
+  .meta{color:var(--muted); font-size:14px; margin:8px 0 18px;}
+  .progress-wrap{display:flex; align-items:center; gap:12px; margin-bottom:6px;}
+  .bar{flex:1; height:10px; background:#E1E7DF; border-radius:99px; overflow:hidden;}
+  .bar i{display:block; height:100%; width:0; background:var(--accent); border-radius:99px; transition:width .35s ease;}
+  .count{font-family:'Fraunces',serif; font-size:15px; white-space:nowrap;}
+  .reset{background:none; border:none; color:var(--muted); font:inherit; font-size:13px; text-decoration:underline; padding:4px 0; cursor:pointer; margin:2px 0 26px;}
+
+  .block{margin-top:30px;}
+  .block-head{display:flex; align-items:baseline; gap:10px; margin:0 2px 12px;}
+  .block-num{font-family:'Fraunces',serif; font-size:14px; color:var(--accent); font-weight:600;}
+  .block-name{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); font-weight:600;}
+
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+    padding:16px 16px 14px; margin-bottom:12px; display:grid;
+    grid-template-columns:auto 1fr auto; gap:12px 14px; transition:border-color .25s, background .25s;}
+  .card.done{background:#EDF3EE; border-color:#BFD6C5;}
+  .num{font-family:'Fraunces',serif; font-size:26px; line-height:1; font-weight:500; padding-top:2px; min-width:24px;}
+  .card.done .num{color:var(--accent);}
+  .body{min-width:0;}
+  .title{font-weight:600; font-size:17px; margin:0; letter-spacing:-.01em;}
+  .dose{color:var(--accent-d); font-size:13.5px; font-weight:600; margin:2px 0 0;}
+  .desc{color:var(--muted); font-size:14px; margin:8px 0 0;}
+
+  .actions{grid-column:2 / 4; display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:12px;}
+  .linkbtn{display:inline-flex; align-items:center; gap:5px; font-size:14px; font-weight:600; font-family:inherit;
+    color:var(--accent-d); background:none; border:none; padding:0 0 1px; cursor:pointer; border-bottom:1px solid #BFD6C5;}
+  .linkbtn:active{opacity:.6;}
+  .linkbtn .chev{transition:transform .25s;}
+  .linkbtn.open .chev{transform:rotate(90deg);}
+  a.linkbtn{text-decoration:none;}
+
+  .check{grid-row:1; grid-column:3; align-self:start; width:30px; height:30px; border-radius:50%;
+    border:2px solid #C6D2C7; background:transparent; cursor:pointer; display:grid; place-items:center; padding:0; transition:all .2s;}
+  .check svg{width:16px; height:16px; stroke:#fff; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round;
+    stroke-dasharray:24; stroke-dashoffset:24; transition:stroke-dashoffset .25s;}
+  .card.done .check{background:var(--accent); border-color:var(--accent);}
+  .card.done .check svg{stroke-dashoffset:0;}
+
+  /* Timer */
+  .timer{display:inline-flex; align-items:center; gap:9px;}
+  .ring{position:relative; width:38px; height:38px; flex:none;}
+  .ring svg{transform:rotate(-90deg);}
+  .ring .track{stroke:#E1E7DF; fill:none; stroke-width:4;}
+  .ring .fill{stroke:var(--active); fill:none; stroke-width:4; stroke-linecap:round; stroke-dasharray:100.5; stroke-dashoffset:100.5; transition:stroke-dashoffset .15s linear;}
+  .ring b{position:absolute; inset:0; display:grid; place-items:center; font-size:11px; font-weight:700; font-variant-numeric:tabular-nums;}
+  .tbtn{font:inherit; font-size:14px; font-weight:600; color:#fff; background:var(--accent); border:none; border-radius:10px; padding:8px 14px; cursor:pointer;}
+  .tbtn.run{background:var(--active);}
+  .tbtn:active{transform:scale(.97);}
+  .tside{font-size:12px; color:var(--muted); font-weight:600;}
+
+  /* Animation panel */
+  .panel{grid-column:2 / 4; overflow:hidden; max-height:0; opacity:0; transition:max-height .3s ease, opacity .3s ease, margin-top .3s ease;}
+  .panel.open{max-height:200px; opacity:1; margin-top:14px;}
+  .exfig{width:100%; max-width:300px; height:150px; display:block; margin:0 auto; color:var(--ink);
+    background:#F3F6F2; border-radius:12px;}
+  .exfig .lib{transform-box:view-box;}
+
+  @keyframes tiltLR{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(15deg)}}
+  @keyframes leanFwd{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(11deg)}}
+  @keyframes slideUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+  @keyframes tuck{0%,100%{transform:translateX(8px)}50%{transform:translateX(-6px)}}
+  @keyframes extArm{0%,100%{transform:rotate(0)}50%{transform:rotate(-115deg)}}
+  @keyframes extLeg{0%,100%{transform:rotate(0)}50%{transform:rotate(100deg)}}
+  @keyframes openL{0%,100%{transform:rotate(0)}50%{transform:rotate(-26deg)}}
+  @keyframes openR{0%,100%{transform:rotate(0)}50%{transform:rotate(26deg)}}
+  @keyframes fold{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-78deg)}}
+  @keyframes fadeA{0%,40%{opacity:1}60%,100%{opacity:0}}
+  @keyframes fadeB{0%,40%{opacity:0}60%,100%{opacity:1}}
+  @keyframes pulse{0%,100%{opacity:.2}50%{opacity:1}}
+
+  .an-tiltLR{animation:tiltLR 2.6s ease-in-out infinite;}
+  .an-leanFwd{animation:leanFwd 2.8s ease-in-out infinite;}
+  .an-slideUp{animation:slideUp 2.6s ease-in-out infinite;}
+  .an-tuck{animation:tuck 2.4s ease-in-out infinite;}
+  .an-extArm{animation:extArm 3s ease-in-out infinite;}
+  .an-extLeg{animation:extLeg 3s ease-in-out infinite;}
+  .an-openL{animation:openL 2.6s ease-in-out infinite;}
+  .an-openR{animation:openR 2.6s ease-in-out infinite;}
+  .an-fold{animation:fold 3.4s ease-in-out infinite;}
+  .an-fadeA{animation:fadeA 3s ease-in-out infinite;}
+  .an-fadeB{animation:fadeB 3s ease-in-out infinite;}
+  .an-pulse{animation:pulse 2.2s ease-in-out infinite;}
+
+  footer{margin-top:34px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:13px;}
+  footer b{color:var(--ink); font-weight:600;}
+
+  @media (prefers-reduced-motion:reduce){ .exfig *{animation:none !important;} body *{transition:none !important;} }
+</style>
+</head>
+<body>
+  <p class="eyebrow">Heute</p>
+  <h1>Tägliche Routine</h1>
+  <p class="meta">≈ 15 Minuten · 10 Schritte · gegen Büro- &amp; Trage-Haltung</p>
+
+  <div class="progress-wrap">
+    <div class="bar"><i id="barFill"></i></div>
+    <span class="count" id="count">0 / 10</span>
+  </div>
+  <button class="reset" id="reset">Heute neu starten</button>
+
+  <main id="list"></main>
+
+  <footer>
+    <b>Wirksamster Hebel:</b> Kind bewusst auf beiden Seiten und öfter mittig tragen.
+    Diese Routine ist die Gegenmaßnahme – nicht der Ersatz.
+  </footer>
+
+<script>
+const FIG = 'viewBox="0 0 220 150" class="exfig" stroke="#16261F" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const floor = '<line x1="14" y1="130" x2="206" y2="130" stroke="#C6D2C7" stroke-width="3"/>';
+const AC = '#2F6F5B';
+
+const SVG = {
+  catcow: `<svg ${FIG}>${floor}
+    <line x1="72" y1="94" x2="72" y2="130"/><line x1="150" y1="94" x2="150" y2="130"/>
+    <g class="lib an-fadeA">
+      <path d="M72,94 Q111,62 150,94" stroke="${AC}"/>
+      <line x1="72" y1="94" x2="62" y2="106" stroke="${AC}"/>
+      <circle cx="55" cy="112" r="7" fill="${AC}" stroke="none"/></g>
+    <g class="lib an-fadeB">
+      <path d="M72,94 Q111,110 150,94" stroke="${AC}"/>
+      <line x1="72" y1="94" x2="60" y2="84" stroke="${AC}"/>
+      <circle cx="53" cy="78" r="7" fill="${AC}" stroke="none"/></g></svg>`,
+
+  chest: `<svg ${FIG}>${floor}
+    <circle cx="110" cy="44" r="9" fill="#16261F" stroke="none"/>
+    <line x1="110" y1="53" x2="110" y2="98"/>
+    <line x1="110" y1="98" x2="96" y2="130"/><line x1="110" y1="98" x2="124" y2="130"/>
+    <line x1="84" y1="62" x2="136" y2="62"/>
+    <line x1="84" y1="62" x2="74" y2="46"/>
+    <g class="lib an-openL" style="transform-origin:74px 46px">
+      <line x1="74" y1="46" x2="70" y2="26" stroke="${AC}"/><circle cx="69" cy="22" r="4" fill="${AC}" stroke="none"/></g>
+    <line x1="136" y1="62" x2="146" y2="46"/>
+    <g class="lib an-openR" style="transform-origin:146px 46px">
+      <line x1="146" y1="46" x2="150" y2="26" stroke="${AC}"/><circle cx="151" cy="22" r="4" fill="${AC}" stroke="none"/></g></svg>`,
+
+  neck: `<svg ${FIG}>${floor}
+    <line x1="82" y1="66" x2="138" y2="66"/><line x1="110" y1="66" x2="110" y2="98"/>
+    <line x1="110" y1="98" x2="96" y2="130"/><line x1="110" y1="98" x2="124" y2="130"/>
+    <line x1="82" y1="66" x2="78" y2="96"/><line x1="138" y1="66" x2="142" y2="96"/>
+    <g class="lib an-tiltLR" style="transform-origin:110px 66px">
+      <line x1="110" y1="66" x2="110" y2="52" stroke="${AC}"/><circle cx="110" cy="44" r="8" fill="${AC}" stroke="none"/></g></svg>`,
+
+  hip: `<svg ${FIG}>${floor}
+    <line x1="150" y1="130" x2="128" y2="108"/><line x1="128" y1="108" x2="110" y2="100"/>
+    <line x1="78" y1="130" x2="92" y2="100"/><line x1="92" y1="100" x2="110" y2="100"/>
+    <g class="lib an-leanFwd" style="transform-origin:110px 100px">
+      <line x1="110" y1="100" x2="108" y2="58"/><circle cx="107" cy="50" r="8" fill="#16261F" stroke="none"/>
+      <line x1="108" y1="66" x2="100" y2="92"/></g>
+    <g class="lib an-pulse"><path d="M120,112 l16,0 M130,107 l7,5 l-7,5" stroke="${AC}" stroke-width="3"/></g></svg>`,
+
+  sidebend: `<svg ${FIG}>${floor}
+    <line x1="96" y1="130" x2="110" y2="110"/><line x1="124" y1="130" x2="110" y2="110"/>
+    <g class="lib an-tiltLR" style="transform-origin:110px 110px">
+      <line x1="110" y1="110" x2="110" y2="64"/><line x1="90" y1="70" x2="130" y2="70"/>
+      <circle cx="110" cy="56" r="8" fill="#16261F" stroke="none"/>
+      <line x1="90" y1="70" x2="84" y2="96"/>
+      <line x1="130" y1="70" x2="150" y2="40" stroke="${AC}"/><line x1="150" y1="40" x2="146" y2="34" stroke="${AC}"/></g></svg>`,
+
+  chin: `<svg ${FIG}>${floor}
+    <line x1="100" y1="130" x2="110" y2="100"/><line x1="120" y1="130" x2="110" y2="100"/>
+    <line x1="110" y1="100" x2="110" y2="62"/><line x1="110" y1="70" x2="124" y2="74"/>
+    <g class="lib an-tuck">
+      <line x1="110" y1="62" x2="121" y2="56" stroke="${AC}"/><circle cx="128" cy="50" r="8" fill="${AC}" stroke="none"/></g>
+    <g class="lib an-pulse"><path d="M150,50 l-14,0 M142,45 l-6,5 l6,5" stroke="${AC}" stroke-width="3"/></g></svg>`,
+
+  wall: `<svg ${FIG}>${floor}
+    <circle cx="110" cy="52" r="8" fill="#16261F" stroke="none"/>
+    <line x1="110" y1="60" x2="110" y2="100"/>
+    <line x1="110" y1="100" x2="98" y2="130"/><line x1="110" y1="100" x2="122" y2="130"/>
+    <line x1="86" y1="66" x2="134" y2="66"/>
+    <g class="lib an-slideUp">
+      <line x1="86" y1="66" x2="74" y2="56" stroke="${AC}"/><line x1="74" y1="56" x2="76" y2="38" stroke="${AC}"/>
+      <line x1="134" y1="66" x2="146" y2="56" stroke="${AC}"/><line x1="146" y1="56" x2="144" y2="38" stroke="${AC}"/></g></svg>`,
+
+  bridge: `<svg ${FIG}>${floor}
+    <circle cx="40" cy="120" r="8" fill="#16261F" stroke="none"/>
+    <g class="lib an-fadeA">
+      <line x1="48" y1="122" x2="104" y2="118" stroke="${AC}"/>
+      <line x1="104" y1="118" x2="150" y2="112" stroke="${AC}"/>
+      <line x1="150" y1="112" x2="150" y2="130" stroke="${AC}"/></g>
+    <g class="lib an-fadeB">
+      <line x1="48" y1="122" x2="98" y2="110" stroke="${AC}"/>
+      <line x1="98" y1="110" x2="120" y2="86" stroke="${AC}"/>
+      <line x1="120" y1="86" x2="150" y2="104" stroke="${AC}"/>
+      <line x1="150" y1="104" x2="150" y2="130" stroke="${AC}"/></g></svg>`,
+
+  birddog: `<svg ${FIG}>${floor}
+    <line x1="72" y1="92" x2="150" y2="92"/>
+    <circle cx="60" cy="96" r="6" fill="#16261F" stroke="none"/>
+    <circle cx="70" cy="130" r="3" fill="#16261F" stroke="none"/>
+    <circle cx="150" cy="130" r="3" fill="#16261F" stroke="none"/>
+    <g class="lib an-extArm" style="transform-origin:72px 92px">
+      <line x1="72" y1="92" x2="70" y2="130" stroke="${AC}"/></g>
+    <g class="lib an-extLeg" style="transform-origin:150px 92px">
+      <line x1="150" y1="92" x2="150" y2="130" stroke="${AC}"/></g></svg>`,
+
+  child: `<svg ${FIG}>${floor}
+    <line x1="160" y1="130" x2="138" y2="112"/>
+    <g class="lib an-fold" style="transform-origin:138px 112px">
+      <line x1="138" y1="112" x2="138" y2="64" stroke="${AC}"/>
+      <circle cx="138" cy="56" r="8" fill="${AC}" stroke="none"/>
+      <line x1="138" y1="74" x2="122" y2="92" stroke="${AC}"/></g></svg>`,
+};
+
+const ITEMS = [
+  {block:"Mobilisieren", n:1, title:"Katze–Kuh", dose:"1 Min",
+   desc:"Vierfüßlerstand. Rücken abwechselnd runden und ins Hohlkreuz, langsam mit der Atmung.",
+   sec:60, fig:"catcow", q:"Katze Kuh Übung Anleitung"},
+
+  {block:"Dehnen", n:2, title:"Brustdehnung im Türrahmen", dose:"2× 30 Sek · pro Seite",
+   desc:"Unterarm an den Türrahmen auf Schulterhöhe, Schritt nach vorne, bis die Brust zieht.",
+   sec:30, side:true, fig:"chest", q:"Brustdehnung Türrahmen Anleitung"},
+  {block:"Dehnen", n:3, title:"Nacken seitlich", dose:"30 Sek · pro Seite",
+   desc:"Aufrecht sitzen, Ohr Richtung Schulter, mit der Hand sanft nachhelfen. Gegenschulter bleibt tief.",
+   sec:30, side:true, fig:"neck", q:"Nacken dehnen oberer Trapezius"},
+  {block:"Dehnen", n:4, title:"Hüftbeuger-Dehnung", dose:"45 Sek · pro Seite",
+   desc:"Kniender Ausfallschritt, Becken leicht nach vorne schieben, Po anspannen.",
+   sec:45, side:true, fig:"hip", q:"Hüftbeuger dehnen Ausfallschritt"},
+  {block:"Dehnen", n:5, title:"Seitneigung im Stand", dose:"30 Sek · pro Seite",
+   desc:"Ein Arm über den Kopf, zur Gegenseite neigen. Auf der selten getragenen Seite länger halten.",
+   sec:30, side:true, fig:"sidebend", q:"seitliche Rumpfdehnung Seitneigung Stand"},
+
+  {block:"Kräftigen", n:6, title:"Kinn zurückziehen (Chin Tucks)", dose:"10 Wdh",
+   desc:"Kopf gerade, Kinn waagerecht nach hinten („Doppelkinn“), 2 Sek halten. Gegen den Kopf-Vorhalt.",
+   fig:"chin", q:"Chin Tucks Nacken Übung"},
+  {block:"Kräftigen", n:7, title:"Wandengel", dose:"10 Wdh",
+   desc:"Rücken, Po, Kopf an die Wand. Arme hoch/runter gleiten, Handrücken bleiben an der Wand.",
+   fig:"wall", q:"Wandengel Wall Slides Übung"},
+  {block:"Kräftigen", n:8, title:"Glute Bridge", dose:"12–15 Wdh",
+   desc:"Rückenlage, Knie gebeugt, Becken heben bis Schulter–Hüfte–Knie eine Linie bilden. Po fest.",
+   fig:"bridge", q:"Glute Bridge Beckenheben Übung"},
+  {block:"Kräftigen", n:9, title:"Bird-Dog", dose:"8 Wdh · pro Seite",
+   desc:"Vierfüßler, gegenüberliegenden Arm und Bein strecken, Rücken stabil, nicht durchhängen.",
+   side:true, fig:"birddog", q:"Bird Dog Übung Anleitung"},
+
+  {block:"Ausklang", n:10, title:"Kindshaltung", dose:"1 Min",
+   desc:"Fersensitz, Oberkörper nach vorne ablegen, Arme lang, tief atmen.",
+   sec:60, fig:"child", q:"Kindshaltung Yoga Dehnung"},
+];
+
+const done = new Array(ITEMS.length).fill(false);
+let lastBlock = null;
+const list = document.getElementById('list');
+
+ITEMS.forEach((it, i) => {
+  if (it.block !== lastBlock){
+    const bh = document.createElement('div');
+    bh.className = 'block';
+    bh.innerHTML = `<div class="block-head"><span class="block-num">${String(it.n).padStart(2,'0')}</span><span class="block-name">${it.block}</span></div>`;
+    list.appendChild(bh);
+    lastBlock = it.block;
+  }
+
+  const card = document.createElement('article');
+  card.className = 'card';
+  const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(it.q);
+
+  card.innerHTML = `
+    <div class="num">${it.n}</div>
+    <div class="body">
+      <p class="title">${it.title}</p>
+      <p class="dose">${it.dose}</p>
+      <p class="desc">${it.desc}</p>
+    </div>
+    <button class="check" aria-label="Als erledigt markieren"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>
+    <div class="actions"></div>
+    <div class="panel"></div>`;
+
+  const actions = card.querySelector('.actions');
+  const panel = card.querySelector('.panel');
+
+  if (it.sec){
+    const C = 100.5;
+    const t = document.createElement('div');
+    t.className = 'timer';
+    t.innerHTML = `<span class="ring"><svg width="38" height="38" viewBox="0 0 38 38">
+        <circle class="track" cx="19" cy="19" r="16"></circle><circle class="fill" cx="19" cy="19" r="16"></circle></svg>
+        <b>${it.sec}</b></span><button class="tbtn">Start</button>${it.side?'<span class="tside">pro Seite</span>':''}`;
+    actions.appendChild(t);
+    const fill = t.querySelector('.fill'), label = t.querySelector('b'), btn = t.querySelector('.tbtn');
+    let timer = null, remain = it.sec;
+    const paint = () => { label.textContent = remain; fill.style.strokeDashoffset = C*(1-remain/it.sec); };
+    const stop = (reset) => { clearInterval(timer); timer=null; btn.classList.remove('run');
+      if(reset){ remain=it.sec; btn.textContent='Start'; fill.style.strokeDashoffset=C; label.textContent=it.sec; } };
+    btn.addEventListener('click', () => {
+      if(timer){ stop(true); return; }
+      remain=it.sec; paint(); btn.textContent='Stop'; btn.classList.add('run');
+      timer=setInterval(()=>{ remain--; paint(); if(remain<=0){ stop(false); btn.textContent='Nochmal'; beep(); } },1000);
+    });
+  }
+
+  // Animation toggle
+  const demo = document.createElement('button');
+  demo.className = 'linkbtn';
+  demo.innerHTML = 'Bewegung ansehen <span class="chev" aria-hidden="true">›</span>';
+  demo.addEventListener('click', () => {
+    const open = panel.classList.contains('open');
+    if(open){ panel.classList.remove('open'); demo.classList.remove('open');
+      setTimeout(()=>{ if(!panel.classList.contains('open')) panel.innerHTML=''; },320); }
+    else { panel.innerHTML = SVG[it.fig]||''; demo.classList.add('open');
+      requestAnimationFrame(()=>panel.classList.add('open')); }
+  });
+  actions.appendChild(demo);
+
+  const a = document.createElement('a');
+  a.className = 'linkbtn'; a.href = yt; a.target='_blank'; a.rel='noopener';
+  a.innerHTML = 'Echtes Video <span aria-hidden="true">↗</span>';
+  actions.appendChild(a);
+
+  card.querySelector('.check').addEventListener('click', () => {
+    done[i]=!done[i]; card.classList.toggle('done', done[i]); render();
+  });
+
+  list.appendChild(card);
+});
+
+function render(){
+  const n = done.filter(Boolean).length;
+  document.getElementById('barFill').style.width = (n/ITEMS.length*100)+'%';
+  document.getElementById('count').textContent = n===ITEMS.length ? 'Geschafft' : `${n} / ${ITEMS.length}`;
+}
+document.getElementById('reset').addEventListener('click', () => {
+  done.fill(false);
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('done'));
+  render();
+});
+
+let ac = null;
+function beep(){
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.18].forEach((d,k)=>{
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.type='sine'; o.frequency.value=k?660:880; o.connect(g); g.connect(ac.destination);
+      const s=ac.currentTime+d;
+      g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.25,s+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,s+0.15); o.start(s); o.stop(s+0.16);
+    });
+  }catch(e){}
+}
+render();
+</script>
+</body>
+</html>
