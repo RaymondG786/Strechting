@@ -1,0 +1,13 @@
+{
+  "name": "Tägliche Routine",
+  "short_name": "Routine",
+  "description": "Geführte 15-Minuten-Routine gegen Büro- und Trage-Haltung",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F1EA",
+  "theme_color": "#F4F1EA",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
